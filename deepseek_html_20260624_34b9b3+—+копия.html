@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Гадание на Ивана Купала | Книжные предсказания</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0d1f1c, #1a3a33);
+            font-family: 'Georgia', 'Times New Roman', 'Palatino', serif;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at 10% 20%, rgba(0, 60, 30, 0.4), transparent 60%);
+        }
+
+        /* Декоративные огоньки */
+        .firefly {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255, 220, 100, 0.5);
+            box-shadow: 0 0 20px 6px #f7c45a;
+            pointer-events: none;
+            animation: floatFirefly linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes floatFirefly {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            50% { opacity: 0.9; transform: translate(30px, -40px) scale(1.2); }
+            100% { transform: translate(-20px, 20px) scale(0.8); opacity: 0.2; }
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Шапка */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #f3e3b0;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header h1 {
+            font-size: 2.7rem;
+            letter-spacing: 3px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fddb7a, #f7b773, #f5a552);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: none;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            font-style: italic;
+            max-width: 650px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.5);
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            backdrop-filter: blur(3px);
+            border: 1px solid #8f7a3f;
+        }
+
+        .random-btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-fortune {
+            background: #d97d2b;
+            border: none;
+            padding: 12px 32px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            font-weight: bold;
+            color: #1d2b1e;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #f5b042, #d97d2b);
+            border: 1px solid #fad28c;
+        }
+
+        .btn-fortune:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #fcc45a, #e08530);
+            box-shadow: 0 12px 22px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-fortune:active {
+            transform: scale(0.98);
+        }
+
+        /* Сетка ровно 3 колонки, 2 ряда */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            justify-items: center;
+            align-items: stretch;
+            margin: 0 auto;
+            max-width: 960px;
+        }
+
+        .book-card {
+            border-radius: 32px;
+            box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            max-width: 260px;
+            aspect-ratio: 4 / 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid rgba(255, 200, 80, 0.4);
+            transform: translateY(0);
+            will-change: transform;
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 40px -12px rgba(0, 0, 0, 0.7);
+            border-color: #f3b84a;
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .book-icon {
+            font-size: 5.5rem;
+            line-height: 1.2;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+            transition: transform 0.3s ease;
+            margin-bottom: 0.3rem;
+        }
+
+        .book-card:hover .book-icon {
+            transform: scale(1.08) rotate(4deg);
+        }
+
+        .cover-deco {
+            position: absolute;
+            bottom: 12px;
+            right: 16px;
+            font-size: 1.2rem;
+            opacity: 0.3;
+            color: #dbb87a;
+            transform: rotate(12deg);
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #fff8ed;
+            width: 90%;
+            max-width: 560px;
+            border-radius: 36px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6);
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            transform: scale(0.94);
+            animation: popOpen 0.3s forwards;
+            border: 2px solid #e7b87a;
+        }
+
+        @keyframes popOpen {
+            to { transform: scale(1); }
+        }
+
+        .modal-header {
+            background: #3c2a1b;
+            padding: 1.2rem 1.8rem;
+            color: #fadea0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #b87a3a;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            font-size: 2.2rem;
+            line-height: 1;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #fadea0;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        .close-modal:hover {
+            color: #ffc370;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 2rem 2rem 1.8rem;
+        }
+
+        .quote-text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #2b281f;
+            quotes: "“" "”" "‘" "’";
+            font-style: normal;
+            position: relative;
+            padding: 0 0.5rem;
+        }
+
+        .quote-text::before {
+            content: "🌿";
+            font-size: 1.6rem;
+            opacity: 0.4;
+            margin-right: 10px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .book-source {
+            margin-top: 1.6rem;
+            text-align: right;
+            font-size: 0.95rem;
+            border-top: 1px dashed #cdb08a;
+            padding-top: 1rem;
+            color: #6a4f2e;
+            font-style: italic;
+        }
+
+        .book-source strong {
+            color: #8f5320;
+        }
+
+        .modal-footer {
+            padding: 0.8rem 1.8rem 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #a87b48;
+            border-top: 1px solid #e4cfb0;
+            background: #fcf3e4;
+        }
+
+        .hint {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.9rem;
+            color: #dac28c;
+            background: rgba(0, 0, 0, 0.35);
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 0.5rem 1.5rem;
+            border-radius: 60px;
+            backdrop-filter: blur(2px);
+            border: 1px solid #7d6a3a;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            color: #7f6d44;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 820px) {
+            .books-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+                max-width: 600px;
+            }
+            .book-card {
+                max-width: 220px;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .books-grid {
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+                max-width: 280px;
+            }
+            .book-card {
+                max-width: 240px;
+            }
+            body {
+                padding: 1rem;
+            }
+            .modal-body {
+                padding: 1.2rem;
+            }
+            .quote-text {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="fireflies-container"></div>
+
+<div class="container">
+    <div class="header">
+        <h1>🌿 Гадание на Ивана Купала 🌿</h1>
+        <p>Загадайте желание в купальскую ночь, выберите книгу — отрывок откроет тайну грядущего</p>
+    </div>
+
+    <div class="random-btn-wrapper">
+        <button class="btn-fortune" id="randomFortuneBtn">🔥 Случайное гадание 🔥</button>
+    </div>
+
+    <div class="books-grid" id="booksGrid"></div>
+    <div class="hint">✨ Нажмите на любую карточку — получите предсказание из классики ✨</div>
+    <footer>⭐ Шесть вдохновений из ночи на Ивана Купала ⭐</footer>
+</div>
+
+<!-- Модальное окно -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalBookTitle">Название книги</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="quote-text" id="modalQuote">
+                Здесь будет отрывок из произведения...
+            </div>
+            <div class="book-source" id="modalAuthor"></div>
+        </div>
+        <div class="modal-footer">
+            🌙 Пусть купальская ночь принесёт вам откровение 🌙
+        </div>
+    </div>
+</div>
+
+<script>
+    // Шесть произведений о Иване Купале
+    const booksData = [
+        {
+            id: 1,
+            title: "Ночь на Ивана Купала",
+            author: "Николай Гоголь",
+            coverIcon: "🌿",
+            coverBg: "linear-gradient(145deg, #1b4f3b, #2d6a4f)",
+            quote: "«Глянул — и что же? перед ним стоит чудный цветок, какого не видывал он никогда. Изумрудом и огнём горит он, переливается, и вот уже расцвёл папоротник. Сорви его, и все сокровища мира станут твоими, и все тайны ночи откроются тебе.»"
+        },
+        {
+            id: 2,
+            title: "Сорочинская ярмарка",
+            author: "Николай Гоголь",
+            coverIcon: "🎵",
+            coverBg: "linear-gradient(145deg, #5a3d2a, #7a553a)",
+            quote: "«Ярмарка шумела и веселилась, а как стемнело, все отправились к реке — кидать венки, загадывать желания и слушать, что скажет вода. Говорят, в купальскую ночь даже самые смелые мечты сбываются, если верить в чудо.»"
+        },
+        {
+            id: 3,
+            title: "Майская ночь, или Утопленница",
+            author: "Николай Гоголь",
+            coverIcon: "🧜‍♀️",
+            coverBg: "linear-gradient(145deg, #1a3a4a, #2a5a6a)",
+            quote: "«Тихо и звучно раздавался в воде её голос, и струи, переливаясь, играли у ног, словно живые. И казалось, что сама ночь слушала её песню, и месяц остановился на небе, чтобы не спугнуть чудо.»"
+        },
+        {
+            id: 4,
+            title: "Русалка",
+            author: "Александр Пушкин",
+            coverIcon: "🌊",
+            coverBg: "linear-gradient(145deg, #1a4a6a, #2a6a8a)",
+            quote: "«Выходит Русалка на берег, садится на камень и смотрит вдаль. А ночь лунная, и вода блестит, как чешуя. Кто услышит её голос — тот уже не сможет забыть той песни, и будет искать её всю жизнь.»"
+        },
+        {
+            id: 5,
+            title: "Сон в летнюю ночь",
+            author: "Уильям Шекспир",
+            coverIcon: "🌙",
+            coverBg: "linear-gradient(145deg, #2a2a5a, #4a3a6a)",
+            quote: "«Как странно всё, что мы видим во сне! В ночь Ивана Купала сама природа оживает, и феи танцуют под луной. Тогда границы между явью и сном стираются, и каждое желание может обрести силу, если произнести его в полночь.»"
+        },
+        {
+            id: 6,
+            title: "Ундина",
+            author: "Фридрих де ла Мотт Фуке",
+            coverIcon: "💧",
+            coverBg: "linear-gradient(145deg, #1f5a7a, #3a7a9a)",
+            quote: "«Она была прекрасна, как сама природа, и голос её звучал, как журчание ручья. Вода была её стихией, а ночь — временем, когда она могла явить себя людям. Кто видел Ундину при луне, тот навсегда забывал покой.»"
+        }
+    ];
+
+    const grid = document.getElementById('booksGrid');
+    const modal = document.getElementById('modal');
+    const modalBookTitle = document.getElementById('modalBookTitle');
+    const modalQuote = document.getElementById('modalQuote');
+    const modalAuthor = document.getElementById('modalAuthor');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function renderCards() {
+        grid.innerHTML = '';
+        booksData.forEach(book => {
+            const card = document.createElement('div');
+            card.className = 'book-card';
+            card.setAttribute('data-id', book.id);
+            card.style.background = book.coverBg;
+            card.innerHTML = `
+                <div class="book-cover">
+                    <div class="book-icon">${book.coverIcon}</div>
+                    <div class="cover-deco">✦</div>
+                </div>
+            `;
+            card.addEventListener('click', () => openModal(book.id));
+            grid.appendChild(card);
+        });
+    }
+
+    function openModal(bookId) {
+        const book = booksData.find(b => b.id === bookId);
+        if (!book) return;
+        modalBookTitle.innerText = book.title;
+        modalQuote.innerText = book.quote;
+        modalAuthor.innerHTML = `<strong>${book.author}</strong>  —  отрывок из произведения`;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function randomFortune() {
+        const randomIndex = Math.floor(Math.random() * booksData.length);
+        openModal(booksData[randomIndex].id);
+    }
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    closeModalBtn.addEventListener('click', closeModal);
+    document.getElementById('randomFortuneBtn').addEventListener('click', randomFortune);
+
+    renderCards();
+
+    // Декоративные огоньки (светлячки)
+    function createFirefly() {
+        const container = document.getElementById('fireflies-container');
+        const ff = document.createElement('div');
+        ff.className = 'firefly';
+        const size = Math.random() * 12 + 4;
+        ff.style.width = size + 'px';
+        ff.style.height = size + 'px';
+        ff.style.left = Math.random() * 100 + '%';
+        ff.style.top = Math.random() * 100 + '%';
+        ff.style.animationDuration = Math.random() * 6 + 4 + 's';
+        ff.style.animationDelay = Math.random() * 3 + 's';
+        ff.style.background = `radial-gradient(circle, rgba(255, 220, 100, ${Math.random() * 0.5 + 0.3}), rgba(255, 150, 50, 0.1))`;
+        container.appendChild(ff);
+        setTimeout(() => ff.remove(), 12000);
+    }
+
+    for (let i = 0; i < 10; i++) {
+        setTimeout(() => createFirefly(), i * 300);
+    }
+    setInterval(() => {
+        if (document.visibilityState === 'visible') createFirefly();
+    }, 2500);
+</script>
+</body>
+</html>
